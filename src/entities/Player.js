@@ -231,7 +231,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
         enter: (player) => {
           player.isInvulnerable = true;
           player.hurtTimer = COMBAT.INVULNERABILITY_TIME;
-          player.setTint(0xff0000);
+          player.setTintFill(0xc0242b);
 
           const knockDir = player.facingRight ? -1 : 1;
           player.body.setVelocity(knockDir * 100, -150);
@@ -239,7 +239,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
         update: (player, dt) => {
           player.hurtTimer -= dt;
           if (player.hurtTimer <= 0) {
-            player.setTint(0xffffff);
+            player.clearTint();
             player.isInvulnerable = false;
             player.stateMachine.transition('idle');
           } else {
@@ -248,7 +248,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
         },
         exit: (player) => {
           player.setAlpha(1);
-          player.setTint(0xffffff);
+          player.clearTint();
         },
       },
 
@@ -256,7 +256,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
         enter: (player) => {
           player.body.setVelocity(0, -200);
           player.body.setAcceleration(0);
-          player.setTint(0x666666);
+          player.clearTint();
+          player.setAlpha(0.35);
           player.scene.time.delayedCall(1500, () => {
             player.scene.scene.stop('HUDScene');
             player.scene.scene.start('GameOverScene');
@@ -309,6 +310,11 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     bullet.body.setVelocityX(this.facingRight ? COMBAT.BULLET_SPEED : -COMBAT.BULLET_SPEED);
     bullet.damage = COMBAT.BULLET_DAMAGE;
     bullet.setFlipX(!this.facingRight);
+
+    // red comic muzzle flash
+    const flash = this.scene.add.image(bulletX, bulletY, 'muzzle-flash');
+    flash.setFlipX(!this.facingRight);
+    this.scene.time.delayedCall(80, () => flash.destroy());
 
     if (this.scene.enemyGroup) {
       this.scene.physics.add.overlap(bullet, this.scene.enemyGroup, (b, enemy) => {

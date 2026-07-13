@@ -113,7 +113,7 @@ export class Bandit extends Enemy {
     const bulletY = this.y;
     const bullet = this.scene.physics.add.sprite(bulletX, bulletY, 'bullet');
     bullet.body.setAllowGravity(false);
-    bullet.setTint(0xff4444);
+    bullet.setTintFill(0xc0242b);
 
     const dir = this.facingRight ? 1 : -1;
     bullet.body.setVelocityX(dir * COMBAT.BULLET_SPEED * 0.7);

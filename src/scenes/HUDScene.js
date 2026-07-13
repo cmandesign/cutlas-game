@@ -1,6 +1,9 @@
 import Phaser from 'phaser';
 import { PLAYER } from '../config.js';
 
+const INK = '#1a1a1a';
+const RED = '#c0242b';
+
 export class HUDScene extends Phaser.Scene {
   constructor() {
     super('HUDScene');
@@ -30,31 +33,31 @@ export class HUDScene extends Phaser.Scene {
     const height = 14;
 
     this.healthBg = this.add.graphics();
-    this.healthBg.fillStyle(0x333333);
+    this.healthBg.fillStyle(0xfdfbf5);
     this.healthBg.fillRect(x, y, width, height);
-    this.healthBg.lineStyle(1, 0xffffff, 0.5);
+    this.healthBg.lineStyle(2, 0x1a1a1a);
     this.healthBg.strokeRect(x, y, width, height);
 
     this.healthBar = this.add.graphics();
     this.drawHealthBar(PLAYER.MAX_HP, PLAYER.MAX_HP);
 
-    this.add.text(x, y - 12, 'HP', {
+    this.add.text(x, y - 13, 'HP', {
       fontSize: '10px',
       fontFamily: 'monospace',
-      color: '#ffffff',
+      fontStyle: 'bold',
+      color: INK,
     });
   }
 
   drawHealthBar(current, max) {
-    const x = 18;
-    const y = 18;
-    const width = 116;
-    const height = 10;
+    const x = 19;
+    const y = 19;
+    const width = 114;
+    const height = 8;
     const ratio = Math.max(0, current / max);
 
     this.healthBar.clear();
-    const color = ratio > 0.5 ? 0x4caf50 : ratio > 0.25 ? 0xff9800 : 0xf44336;
-    this.healthBar.fillStyle(color);
+    this.healthBar.fillStyle(0xc0242b);
     this.healthBar.fillRect(x, y, width * ratio, height);
   }
 
@@ -65,7 +68,8 @@ export class HUDScene extends Phaser.Scene {
     this.ammoText = this.add.text(x, y, `AMMO: ${PLAYER.AMMO_MAX}/${PLAYER.AMMO_MAX}`, {
       fontSize: '12px',
       fontFamily: 'monospace',
-      color: '#ffeb3b',
+      fontStyle: 'bold',
+      color: INK,
     });
   }
 
@@ -79,12 +83,13 @@ export class HUDScene extends Phaser.Scene {
     this.stealthLabel = this.add.text(x, y - 12, 'DETECTION', {
       fontSize: '9px',
       fontFamily: 'monospace',
-      color: '#ffffff',
+      fontStyle: 'bold',
+      color: INK,
     }).setOrigin(0.5, 0);
 
-    this.stealthBg.fillStyle(0x333333);
+    this.stealthBg.fillStyle(0xfdfbf5);
     this.stealthBg.fillRect(x - 40, y + 2, 80, 8);
-    this.stealthBg.lineStyle(1, 0xffffff, 0.3);
+    this.stealthBg.lineStyle(1, 0x1a1a1a);
     this.stealthBg.strokeRect(x - 40, y + 2, 80, 8);
 
     this.stealthContainer = [this.stealthBg, this.stealthBar, this.stealthLabel];
@@ -97,7 +102,7 @@ export class HUDScene extends Phaser.Scene {
 
   updateAmmo({ current, max }) {
     this.ammoText.setText(`AMMO: ${current}/${max}`);
-    this.ammoText.setColor(current <= 2 ? '#f44336' : '#ffeb3b');
+    this.ammoText.setColor(current <= 2 ? RED : INK);
   }
 
   updateStealth(alertLevel) {
@@ -113,7 +118,7 @@ export class HUDScene extends Phaser.Scene {
     const ratio = alertLevel / 100;
 
     this.stealthBar.clear();
-    const color = alertLevel > 70 ? 0xff0000 : alertLevel > 30 ? 0xffaa00 : 0x00ff00;
+    const color = alertLevel > 70 ? 0xc0242b : alertLevel > 30 ? 0xe0a000 : 0x555555;
     this.stealthBar.fillStyle(color);
     this.stealthBar.fillRect(x - 38, y + 4, barWidth * ratio, 4);
   }

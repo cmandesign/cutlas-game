@@ -7,20 +7,43 @@ export class GameOverScene extends Phaser.Scene {
 
   create() {
     const { width, height } = this.cameras.main;
-    this.cameras.main.setBackgroundColor('rgba(0, 0, 0, 0.8)');
 
-    this.add.text(width / 2, height / 3, 'GAME OVER', {
-      fontSize: '48px',
+    // red panel with jagged white burst, like the BANG!! frame in the strip
+    this.cameras.main.setBackgroundColor('#c0242b');
+
+    const burst = this.add.graphics();
+    burst.fillStyle(0xfdfbf5);
+    const cx = width / 2;
+    const cy = height / 2 - 20;
+    const points = [];
+    const spikes = 14;
+    for (let i = 0; i < spikes * 2; i++) {
+      const angle = (i / (spikes * 2)) * Math.PI * 2;
+      const r = i % 2 === 0 ? 190 : 120;
+      points.push({ x: cx + Math.cos(angle) * r, y: cy + Math.sin(angle) * r * 0.6 });
+    }
+    burst.fillPoints(points, true);
+
+    this.add.text(cx, cy - 30, 'BANG!!', {
+      fontSize: '56px',
       fontFamily: 'Georgia, serif',
-      color: '#f44336',
-      stroke: '#000000',
-      strokeThickness: 4,
+      fontStyle: 'bold',
+      color: '#c0242b',
+      stroke: '#1a1a1a',
+      strokeThickness: 3,
     }).setOrigin(0.5);
 
-    const retryText = this.add.text(width / 2, height / 2 + 40, 'Press ENTER to retry', {
-      fontSize: '18px',
+    this.add.text(cx, cy + 35, 'GAME OVER', {
+      fontSize: '24px',
+      fontFamily: 'Georgia, serif',
+      fontStyle: 'bold',
+      color: '#1a1a1a',
+    }).setOrigin(0.5);
+
+    const retryText = this.add.text(cx, height - 70, 'Press ENTER to retry', {
+      fontSize: '16px',
       fontFamily: 'monospace',
-      color: '#ffffff',
+      color: '#fdfbf5',
     }).setOrigin(0.5);
 
     this.tweens.add({

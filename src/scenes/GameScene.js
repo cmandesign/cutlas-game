@@ -29,7 +29,7 @@ export class GameScene extends Phaser.Scene {
     const tileW = 32;
     const tileH = 32;
 
-    this.cameras.main.setBackgroundColor('#87ceeb');
+    this.cameras.main.setBackgroundColor('#fdfbf5');
 
     this.groundTiles = this.physics.add.staticGroup();
 
@@ -72,6 +72,9 @@ export class GameScene extends Phaser.Scene {
     for (const x of decoPositions) {
       this.add.image(x * 32 + 16, 13 * 32 - 16, 'cactus-deco').setDepth(-1);
     }
+
+    // the red desert sun, fixed in the sky like the book cover
+    this.add.image(120, 90, 'sun-deco').setScale(2).setScrollFactor(0.2).setDepth(-2);
 
     this.barrels = this.physics.add.staticGroup();
     const barrelPositions = [62, 66, 72, 78, 82];

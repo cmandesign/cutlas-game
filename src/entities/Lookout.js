@@ -49,7 +49,7 @@ export class Lookout extends Enemy {
         enter: (enemy) => {
           enemy.body.setVelocityX(0);
           enemy.alertTimer = 1500;
-          enemy.setTint(0xffff00);
+          enemy.setTintFill(0xe0a000);
         },
         update: (enemy, dt) => {
           enemy.facePlayer();
@@ -60,7 +60,7 @@ export class Lookout extends Enemy {
           }
         },
         exit: (enemy) => {
-          enemy.setTint(0xffffff);
+          enemy.clearTint();
         },
       },
 
@@ -99,19 +99,19 @@ export class Lookout extends Enemy {
         enter: (enemy) => {
           enemy.body.setVelocityX(0);
           enemy.searchTimer = 5000;
-          enemy.setTint(0xffaa00);
+          enemy.setTintFill(0xe0662a);
         },
         update: (enemy, dt) => {
           enemy.searchTimer -= dt;
           if (enemy.searchTimer <= 0) {
             enemy.alertMeter = 0;
             enemy.isAlerted = false;
-            enemy.setTint(0xffffff);
+            enemy.clearTint();
             enemy.stateMachine.transition('patrol');
           }
         },
         exit: (enemy) => {
-          enemy.setTint(0xffffff);
+          enemy.clearTint();
         },
       },
     });
@@ -156,8 +156,8 @@ export class Lookout extends Enemy {
   drawCone(baseAngle, halfAngle, range) {
     this.coneGraphics.clear();
 
-    const alpha = this.alertMeter > 70 ? 0.3 : this.alertMeter > 30 ? 0.2 : 0.1;
-    const color = this.alertMeter > 70 ? 0xff0000 : this.alertMeter > 30 ? 0xffff00 : 0x00ff00;
+    const alpha = this.alertMeter > 70 ? 0.3 : this.alertMeter > 30 ? 0.22 : 0.12;
+    const color = this.alertMeter > 70 ? 0xc0242b : this.alertMeter > 30 ? 0xe0a000 : 0x555555;
 
     this.coneGraphics.fillStyle(color, alpha);
     this.coneGraphics.beginPath();

@@ -31,9 +31,9 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     if (this.hp <= 0) return;
 
     this.hp -= amount;
-    this.setTint(0xff0000);
+    this.setTintFill(0xc0242b);
     this.scene.time.delayedCall(100, () => {
-      if (this.active) this.setTint(0xffffff);
+      if (this.active) this.clearTint();
     });
 
     if (this.hp <= 0) {
@@ -50,7 +50,8 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
   die() {
     this.body.setVelocity(0, -150);
     this.body.setAcceleration(0);
-    this.setTint(0x666666);
+    this.clearTint();
+    this.setAlpha(0.35);
     this.body.checkCollision.none = true;
 
     this.scene.time.delayedCall(800, () => {

@@ -8,51 +8,76 @@ export class MenuScene extends Phaser.Scene {
   create() {
     const { width, height } = this.cameras.main;
 
-    this.cameras.main.setBackgroundColor('#1a1a2e');
+    // paper background, black frame — like the VHS cover
+    this.cameras.main.setBackgroundColor('#fdfbf5');
+
+    const frame = this.add.graphics();
+    frame.lineStyle(3, 0x1a1a1a);
+    frame.strokeRect(40, 30, width - 80, height - 60);
 
     // title
-    this.add.text(width / 2, height / 3, 'EL BUENO DE CUTTLAS', {
-      fontSize: '36px',
+    this.add.text(width / 2, 80, 'EL  BUENO  DE', {
+      fontSize: '20px',
       fontFamily: 'Georgia, serif',
-      color: '#d2691e',
-      stroke: '#000000',
-      strokeThickness: 4,
+      color: '#1a1a1a',
+      letterSpacing: 4,
     }).setOrigin(0.5);
 
-    // subtitle
-    this.add.text(width / 2, height / 3 + 50, 'A Western Platformer', {
-      fontSize: '16px',
+    this.add.text(width / 2, 125, '★ CUTTLAS ★', {
+      fontSize: '52px',
       fontFamily: 'Georgia, serif',
-      color: '#c4a67a',
+      fontStyle: 'bold',
+      color: '#c0242b',
+      stroke: '#1a1a1a',
+      strokeThickness: 3,
     }).setOrigin(0.5);
 
-    // cuttlas sprite
-    this.add.image(width / 2, height / 2 + 20, 'cuttlas').setScale(3);
+    this.add.text(width / 2, 165, 'by Calpurnio — a western platformer', {
+      fontSize: '13px',
+      fontFamily: 'Georgia, serif',
+      fontStyle: 'italic',
+      color: '#1a1a1a',
+    }).setOrigin(0.5);
+
+    // Cuttlas with radiating "aura" lines, like the film poster
+    const cx = width / 2;
+    const cy = height / 2 + 55;
+    this.add.image(cx, cy, 'cuttlas').setScale(3);
+
+    const rays = this.add.graphics();
+    rays.lineStyle(3, 0x1a1a1a);
+    const rayDefs = [
+      [-40, -55, -60, -80], [0, -60, 0, -88], [40, -55, 60, -80],
+      [-58, -20, -82, -28], [58, -20, 82, -28],
+    ];
+    rays.beginPath();
+    for (const [x1, y1, x2, y2] of rayDefs) {
+      rays.moveTo(cx + x1, cy + y1);
+      rays.lineTo(cx + x2, cy + y2);
+    }
+    rays.strokePath();
 
     // start prompt
-    const startText = this.add.text(width / 2, height - 100, 'Press ENTER or SPACE to start', {
-      fontSize: '18px',
+    const startText = this.add.text(width / 2, height - 90, 'Press ENTER or SPACE to start', {
+      fontSize: '16px',
       fontFamily: 'monospace',
-      color: '#ffffff',
+      color: '#1a1a1a',
     }).setOrigin(0.5);
 
-    // blink effect
     this.tweens.add({
       targets: startText,
-      alpha: 0.3,
+      alpha: 0.25,
       duration: 800,
       yoyo: true,
       repeat: -1,
     });
 
-    // controls info
-    this.add.text(width / 2, height - 50, 'ARROWS: Move | Z: Jump | X: Shoot | C: Melee | V: Sneak', {
+    this.add.text(width / 2, height - 55, 'ARROWS: Move | Z: Jump | X: Shoot | C: Melee | V: Sneak', {
       fontSize: '11px',
       fontFamily: 'monospace',
-      color: '#888888',
+      color: '#777777',
     }).setOrigin(0.5);
 
-    // input
     this.input.keyboard.once('keydown-SPACE', () => this.startGame());
     this.input.keyboard.once('keydown-ENTER', () => this.startGame());
   }
