@@ -7,8 +7,8 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     scene.add.existing(this);
     scene.physics.add.existing(this);
 
-    this.body.setSize(16, 24);
-    this.body.setOffset(4, 8);
+    this.body.setSize(14, 32);
+    this.body.setOffset(7, 10);
 
     this.config = config;
     this.hp = config.HP;
@@ -31,7 +31,7 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     if (this.hp <= 0) return;
 
     this.hp -= amount;
-    this.setTintFill(0xc0242b);
+    this.setTintFill(0xffffff);
     this.scene.time.delayedCall(100, () => {
       if (this.active) this.clearTint();
     });

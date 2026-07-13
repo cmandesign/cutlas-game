@@ -41,14 +41,14 @@ export class MenuScene extends Phaser.Scene {
 
     // Cuttlas with radiating "aura" lines, like the film poster
     const cx = width / 2;
-    const cy = height / 2 + 55;
-    this.add.image(cx, cy, 'cuttlas').setScale(3);
+    const cy = height / 2 + 60;
+    this.add.image(cx, cy, 'cuttlas').setScale(2.4);
 
     const rays = this.add.graphics();
     rays.lineStyle(3, 0x1a1a1a);
     const rayDefs = [
-      [-40, -55, -60, -80], [0, -60, 0, -88], [40, -55, 60, -80],
-      [-58, -20, -82, -28], [58, -20, 82, -28],
+      [-42, -68, -62, -92], [0, -72, 0, -100], [42, -68, 62, -92],
+      [-58, -35, -82, -46], [58, -35, 82, -46],
     ];
     rays.beginPath();
     for (const [x1, y1, x2, y2] of rayDefs) {
@@ -72,11 +72,17 @@ export class MenuScene extends Phaser.Scene {
       repeat: -1,
     });
 
-    this.add.text(width / 2, height - 55, 'ARROWS: Move | Z: Jump | X: Shoot | C: Melee | V: Sneak', {
+    this.add.text(width / 2, height - 58, 'ARROWS: Move | Z: Jump | X: Shoot | C: Melee | V: Sneak', {
       fontSize: '11px',
       fontFamily: 'monospace',
       color: '#777777',
     }).setOrigin(0.5);
+
+    // difficulty legend
+    const legendY = height - 42;
+    this.add.text(width / 2 - 110, legendY, '● easy', { fontSize: '11px', fontFamily: 'monospace', color: '#d99b13' }).setOrigin(0.5);
+    this.add.text(width / 2, legendY, '● medium', { fontSize: '11px', fontFamily: 'monospace', color: '#3a7bd5' }).setOrigin(0.5);
+    this.add.text(width / 2 + 110, legendY, '● hard', { fontSize: '11px', fontFamily: 'monospace', color: '#d43a3a' }).setOrigin(0.5);
 
     this.input.keyboard.once('keydown-SPACE', () => this.startGame());
     this.input.keyboard.once('keydown-ENTER', () => this.startGame());

@@ -6,8 +6,8 @@ export class Sheriff extends Enemy {
   constructor(scene, x, y) {
     super(scene, x, y, 'sheriff', { ...ENEMIES.SHERIFF, PATROL_RANGE: 80 });
 
-    this.body.setSize(20, 28);
-    this.body.setOffset(4, 8);
+    this.body.setSize(16, 36);
+    this.body.setOffset(8, 10);
     this.attackCooldown = 0;
 
     this.stateMachine = new StateMachine(this, 'patrol', {

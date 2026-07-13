@@ -9,8 +9,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
     scene.add.existing(this);
     scene.physics.add.existing(this);
-    this.body.setSize(16, 24);
-    this.body.setOffset(4, 8);
+    this.body.setSize(14, 34);
+    this.body.setOffset(7, 12);
 
     this.hp = PLAYER.MAX_HP;
     this.maxHp = PLAYER.MAX_HP;
