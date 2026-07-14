@@ -4,13 +4,15 @@ import { PLAYER } from '../config.js';
 const INK = '#1a1a1a';
 const RED = '#c0242b';
 
+const HEARTS = 5; // 100 hp / 20 per heart
+
 export class HUDScene extends Phaser.Scene {
   constructor() {
     super('HUDScene');
   }
 
   create() {
-    this.createHealthBar();
+    this.createHearts();
     this.createAmmoCounter();
     this.createStealthIndicator();
 
@@ -26,46 +28,17 @@ export class HUDScene extends Phaser.Scene {
     });
   }
 
-  createHealthBar() {
-    const x = 16;
-    const y = 16;
-    const width = 120;
-    const height = 14;
-
-    this.healthBg = this.add.graphics();
-    this.healthBg.fillStyle(0xfdfbf5);
-    this.healthBg.fillRect(x, y, width, height);
-    this.healthBg.lineStyle(2, 0x1a1a1a);
-    this.healthBg.strokeRect(x, y, width, height);
-
-    this.healthBar = this.add.graphics();
-    this.drawHealthBar(PLAYER.MAX_HP, PLAYER.MAX_HP);
-
-    this.add.text(x, y - 13, 'HP', {
-      fontSize: '10px',
-      fontFamily: 'monospace',
-      fontStyle: 'bold',
-      color: INK,
-    });
-  }
-
-  drawHealthBar(current, max) {
-    const x = 19;
-    const y = 19;
-    const width = 114;
-    const height = 8;
-    const ratio = Math.max(0, current / max);
-
-    this.healthBar.clear();
-    this.healthBar.fillStyle(0xc0242b);
-    this.healthBar.fillRect(x, y, width * ratio, height);
+  createHearts() {
+    this.hearts = [];
+    for (let i = 0; i < HEARTS; i++) {
+      const heart = this.add.image(28 + i * 30, 26, 'heart-full');
+      heart.setDisplaySize(26, 22);
+      this.hearts.push(heart);
+    }
   }
 
   createAmmoCounter() {
-    const x = 16;
-    const y = 42;
-
-    this.ammoText = this.add.text(x, y, `AMMO: ${PLAYER.AMMO_MAX}/${PLAYER.AMMO_MAX}`, {
+    this.ammoText = this.add.text(16, 44, `AMMO: ${PLAYER.AMMO_MAX}/${PLAYER.AMMO_MAX}`, {
       fontSize: '12px',
       fontFamily: 'monospace',
       fontStyle: 'bold',
@@ -97,7 +70,14 @@ export class HUDScene extends Phaser.Scene {
   }
 
   updateHealth({ current, max }) {
-    this.drawHealthBar(current, max);
+    const perHeart = max / HEARTS;
+    for (let i = 0; i < HEARTS; i++) {
+      const heartHp = current - i * perHeart;
+      let key = 'heart-empty';
+      if (heartHp >= perHeart) key = 'heart-full';
+      else if (heartHp >= perHeart / 2) key = 'heart-half';
+      this.hearts[i].setTexture(key).setDisplaySize(26, 22);
+    }
   }
 
   updateAmmo({ current, max }) {

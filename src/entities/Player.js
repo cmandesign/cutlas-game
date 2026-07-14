@@ -1,16 +1,19 @@
 import Phaser from 'phaser';
 import { PLAYER, COMBAT } from '../config.js';
 import { StateMachine } from '../systems/StateMachine.js';
+import { FIGURE_SCALE } from '../utils/FigureFactory.js';
 
 export class Player extends Phaser.Physics.Arcade.Sprite {
   constructor(scene, x, y, inputManager) {
-    super(scene, x, y, 'cuttlas');
+    super(scene, x, y, 'cuttlas-idle-0');
     this.inputManager = inputManager;
 
     scene.add.existing(this);
     scene.physics.add.existing(this);
-    this.body.setSize(14, 34);
-    this.body.setOffset(7, 12);
+    this.setScale(FIGURE_SCALE);
+    // body sizes are in unscaled texture pixels (56x96 canvas)
+    this.body.setSize(28, 68);
+    this.body.setOffset(14, 26);
 
     this.hp = PLAYER.MAX_HP;
     this.maxHp = PLAYER.MAX_HP;
@@ -31,6 +34,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
         enter: (player) => {
           player.body.setVelocityX(0);
           player.canDoubleJump = true;
+          player.play('cuttlas-idle', true);
         },
         update: (player) => {
           player.handleCombatTransitions();
@@ -46,6 +50,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
             return;
           }
 
+          player.isSneaking = player.inputManager.sneakHeld;
+
           if (player.inputManager.horizontalAxis !== 0) {
             player.stateMachine.transition('run');
           }
@@ -53,11 +59,18 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       },
 
       run: {
-        enter: () => {},
+        enter: (player) => {
+          player.play(player.isSneaking ? 'cuttlas-sneak' : 'cuttlas-run', true);
+        },
         update: (player) => {
           player.handleCombatTransitions();
 
           const dir = player.inputManager.horizontalAxis;
+          const wasSneaking = player.isSneaking;
+          player.isSneaking = player.inputManager.sneakHeld;
+          if (wasSneaking !== player.isSneaking) {
+            player.play(player.isSneaking ? 'cuttlas-sneak' : 'cuttlas-run', true);
+          }
           const speed = player.isSneaking ? PLAYER.SNEAK_SPEED : PLAYER.SPEED;
 
           if (dir === 0) {
@@ -86,6 +99,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
           player.body.setVelocityY(PLAYER.JUMP_VELOCITY);
           player.coyoteTimer = 0;
           player.jumpBufferTimer = 0;
+          player.play('cuttlas-jump', true);
         },
         update: (player) => {
           player.handleAirMovement();
@@ -103,6 +117,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
         enter: (player) => {
           player.body.setVelocityY(PLAYER.DOUBLE_JUMP_VELOCITY);
           player.canDoubleJump = false;
+          player.play('cuttlas-jump', true);
         },
         update: (player) => {
           player.handleAirMovement();
@@ -117,7 +132,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       },
 
       fall: {
-        enter: () => {},
+        enter: (player) => {
+          player.play('cuttlas-fall', true);
+        },
         update: (player, dt) => {
           player.handleAirMovement();
 
@@ -157,6 +174,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       wallSlide: {
         enter: (player) => {
           player.body.setVelocityY(PLAYER.WALL_SLIDE_VELOCITY);
+          player.play('cuttlas-fall', true);
         },
         update: (player) => {
           const onWall = player.body.blocked.left || player.body.blocked.right;
@@ -186,6 +204,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
           player.facingRight = dir > 0;
           player.setFlipX(!player.facingRight);
           player.canDoubleJump = true;
+          player.play('cuttlas-jump', true);
         },
         update: (player) => {
           if (player.body.velocity.y > 0) {
@@ -202,6 +221,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
       shoot: {
         enter: (player) => {
+          player.play('cuttlas-shoot', true);
           player.shootBullet();
           player.shootTimer = 200;
         },
@@ -215,6 +235,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
       melee: {
         enter: (player) => {
+          player.play('cuttlas-melee', true);
           player.performMelee();
           player.meleeTimer = 250;
         },
@@ -231,6 +252,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
         enter: (player) => {
           player.isInvulnerable = true;
           player.hurtTimer = COMBAT.INVULNERABILITY_TIME;
+          player.play('cuttlas-hurt', true);
           player.setTintFill(0xc0242b);
 
           const knockDir = player.facingRight ? -1 : 1;
@@ -244,6 +266,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
             player.stateMachine.transition('idle');
           } else {
             player.setAlpha(Math.sin(player.hurtTimer * 0.05) > 0 ? 1 : 0.3);
+            if (player.hurtTimer < COMBAT.INVULNERABILITY_TIME - 120) player.clearTint();
           }
         },
         exit: (player) => {
@@ -256,8 +279,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
         enter: (player) => {
           player.body.setVelocity(0, -200);
           player.body.setAcceleration(0);
-          player.clearTint();
-          player.setAlpha(0.35);
+          player.play('cuttlas-hurt', true);
+          player.setRotation(Math.PI / 2);
+          player.setAlpha(0.6);
           player.scene.time.delayedCall(1500, () => {
             player.scene.scene.stop('HUDScene');
             player.scene.scene.start('GameOverScene');
@@ -303,16 +327,18 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     if (this.ammo <= 0) return;
     this.ammo--;
 
-    const bulletX = this.x + (this.facingRight ? 16 : -16);
-    const bulletY = this.y;
+    // gun barrel is at shoulder height when the arm is extended
+    const dir = this.facingRight ? 1 : -1;
+    const bulletX = this.x + dir * 20;
+    const bulletY = this.y - 6;
     const bullet = this.scene.physics.add.sprite(bulletX, bulletY, 'bullet');
     bullet.body.setAllowGravity(false);
-    bullet.body.setVelocityX(this.facingRight ? COMBAT.BULLET_SPEED : -COMBAT.BULLET_SPEED);
+    bullet.body.setVelocityX(dir * COMBAT.BULLET_SPEED);
     bullet.damage = COMBAT.BULLET_DAMAGE;
     bullet.setFlipX(!this.facingRight);
 
-    // red comic muzzle flash
-    const flash = this.scene.add.image(bulletX, bulletY, 'muzzle-flash');
+    // red comic muzzle flash at the barrel tip
+    const flash = this.scene.add.image(bulletX + dir * 6, bulletY, 'muzzle-flash');
     flash.setFlipX(!this.facingRight);
     this.scene.time.delayedCall(80, () => flash.destroy());
 

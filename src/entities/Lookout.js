@@ -16,6 +16,7 @@ export class Lookout extends Enemy {
       patrol: {
         enter: (enemy) => {
           enemy.body.setVelocityX(enemy.facingRight ? enemy.speed : -enemy.speed);
+          enemy.playAnim('walk');
         },
         update: (enemy, dt) => {
           if (enemy.pauseTimer > 0) {
@@ -49,6 +50,7 @@ export class Lookout extends Enemy {
         enter: (enemy) => {
           enemy.body.setVelocityX(0);
           enemy.alertTimer = 1500;
+          enemy.playAnim('idle');
           enemy.setTintFill(0xe0a000);
         },
         update: (enemy, dt) => {
@@ -69,6 +71,7 @@ export class Lookout extends Enemy {
           enemy.isAlerted = true;
           enemy.target = enemy.scene.player;
           enemy.lostTimer = 3000;
+          enemy.playAnim('walk');
           enemy.scene.events.emit('alarm-triggered', enemy);
         },
         update: (enemy, dt) => {
@@ -99,6 +102,7 @@ export class Lookout extends Enemy {
         enter: (enemy) => {
           enemy.body.setVelocityX(0);
           enemy.searchTimer = 5000;
+          enemy.playAnim('idle');
           enemy.setTintFill(0xe0662a);
         },
         update: (enemy, dt) => {

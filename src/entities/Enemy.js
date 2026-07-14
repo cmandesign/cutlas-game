@@ -1,14 +1,17 @@
 import Phaser from 'phaser';
-import { StateMachine } from '../systems/StateMachine.js';
+import { FIGURE_SCALE } from '../utils/FigureFactory.js';
 
 export class Enemy extends Phaser.Physics.Arcade.Sprite {
-  constructor(scene, x, y, texture, config) {
-    super(scene, x, y, texture);
+  constructor(scene, x, y, figureName, config) {
+    super(scene, x, y, `${figureName}-idle-0`);
     scene.add.existing(this);
     scene.physics.add.existing(this);
 
-    this.body.setSize(14, 32);
-    this.body.setOffset(7, 10);
+    this.figureName = figureName;
+    this.setScale(FIGURE_SCALE);
+    // body sizes in unscaled texture pixels (56x96 canvas)
+    this.body.setSize(28, 64);
+    this.body.setOffset(14, 28);
 
     this.config = config;
     this.hp = config.HP;
@@ -20,6 +23,13 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.patrolLeft = x - (config.PATROL_RANGE || 100);
     this.patrolRight = x + (config.PATROL_RANGE || 100);
     this.stateMachine = null;
+  }
+
+  playAnim(anim, ignoreIfPlaying = true) {
+    const key = `${this.figureName}-${anim}`;
+    if (this.scene && this.scene.anims.exists(key)) {
+      this.play(key, ignoreIfPlaying);
+    }
   }
 
   setPatrolRange(left, right) {
@@ -51,7 +61,9 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.body.setVelocity(0, -150);
     this.body.setAcceleration(0);
     this.clearTint();
-    this.setAlpha(0.35);
+    this.playAnim('hurt');
+    this.setRotation(this.facingRight ? -Math.PI / 2 : Math.PI / 2);
+    this.setAlpha(0.5);
     this.body.checkCollision.none = true;
 
     this.scene.time.delayedCall(800, () => {

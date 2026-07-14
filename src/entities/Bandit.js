@@ -12,6 +12,7 @@ export class Bandit extends Enemy {
       patrol: {
         enter: (enemy) => {
           enemy.body.setVelocityX(enemy.facingRight ? enemy.speed : -enemy.speed);
+          enemy.playAnim('walk');
         },
         update: (enemy, dt) => {
           if (enemy.x <= enemy.patrolLeft) {
@@ -36,6 +37,7 @@ export class Bandit extends Enemy {
         enter: (enemy) => {
           enemy.body.setVelocityX(0);
           enemy.alertTimer = 500;
+          enemy.playAnim('idle');
         },
         update: (enemy, dt) => {
           enemy.facePlayer();
@@ -49,6 +51,7 @@ export class Bandit extends Enemy {
       chase: {
         enter: (enemy) => {
           enemy.lostTargetTimer = 4000;
+          enemy.playAnim('walk');
         },
         update: (enemy, dt) => {
           if (!enemy.target || !enemy.target.active) {
@@ -70,7 +73,7 @@ export class Bandit extends Enemy {
             enemy.lostTargetTimer = 4000;
           }
 
-          // keep distance for shooting (150-200px)
+          // keep shooting distance
           if (dist < 140) {
             const dir = enemy.target.x > enemy.x ? -1 : 1;
             enemy.body.setVelocityX(dir * enemy.speed);
@@ -92,6 +95,7 @@ export class Bandit extends Enemy {
         enter: (enemy) => {
           enemy.body.setVelocityX(0);
           enemy.facePlayer();
+          enemy.playAnim('shoot');
           enemy.fireAtPlayer();
           enemy.shootTimer = 400;
         },
@@ -109,15 +113,18 @@ export class Bandit extends Enemy {
   fireAtPlayer() {
     if (!this.scene || !this.target) return;
 
-    const bulletX = this.x + (this.facingRight ? 16 : -16);
-    const bulletY = this.y;
+    const dir = this.facingRight ? 1 : -1;
+    const bulletX = this.x + dir * 18;
+    const bulletY = this.y - 6;
     const bullet = this.scene.physics.add.sprite(bulletX, bulletY, 'bullet');
     bullet.body.setAllowGravity(false);
     bullet.setTintFill(0xc0242b);
-
-    const dir = this.facingRight ? 1 : -1;
     bullet.body.setVelocityX(dir * COMBAT.BULLET_SPEED * 0.7);
     bullet.damage = 15;
+
+    const flash = this.scene.add.image(bulletX + dir * 5, bulletY, 'muzzle-flash');
+    flash.setFlipX(!this.facingRight);
+    this.scene.time.delayedCall(80, () => flash.destroy());
 
     this.scene.physics.add.overlap(bullet, this.scene.player, (b, player) => {
       if (player.takeDamage) player.takeDamage(b.damage);

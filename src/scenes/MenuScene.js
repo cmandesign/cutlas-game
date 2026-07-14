@@ -42,7 +42,7 @@ export class MenuScene extends Phaser.Scene {
     // Cuttlas with radiating "aura" lines, like the film poster
     const cx = width / 2;
     const cy = height / 2 + 60;
-    this.add.image(cx, cy, 'cuttlas').setScale(2.4);
+    this.add.image(cx, cy, 'cuttlas-idle-0').setScale(1.3);
 
     const rays = this.add.graphics();
     rays.lineStyle(3, 0x1a1a1a);

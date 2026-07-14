@@ -1,19 +1,18 @@
 import { Enemy } from './Enemy.js';
-import { ENEMIES, COMBAT } from '../config.js';
+import { ENEMIES } from '../config.js';
 import { StateMachine } from '../systems/StateMachine.js';
 
 export class Sheriff extends Enemy {
   constructor(scene, x, y) {
     super(scene, x, y, 'sheriff', { ...ENEMIES.SHERIFF, PATROL_RANGE: 80 });
 
-    this.body.setSize(16, 36);
-    this.body.setOffset(8, 10);
     this.attackCooldown = 0;
 
     this.stateMachine = new StateMachine(this, 'patrol', {
       patrol: {
         enter: (enemy) => {
           enemy.body.setVelocityX(enemy.facingRight ? enemy.speed : -enemy.speed);
+          enemy.playAnim('walk');
         },
         update: (enemy) => {
           if (enemy.x <= enemy.patrolLeft) {
@@ -35,7 +34,9 @@ export class Sheriff extends Enemy {
       },
 
       chase: {
-        enter: () => {},
+        enter: (enemy) => {
+          enemy.playAnim('walk');
+        },
         update: (enemy, dt) => {
           if (!enemy.target || !enemy.target.active) {
             enemy.stateMachine.transition('patrol');
@@ -64,6 +65,7 @@ export class Sheriff extends Enemy {
       attack: {
         enter: (enemy) => {
           enemy.body.setVelocityX(0);
+          enemy.playAnim('punch');
           enemy.performAttack();
           enemy.attackTimer = 400;
         },
