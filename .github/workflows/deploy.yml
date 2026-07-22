@@ -2,7 +2,7 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [claude/cutlass-character-comics-n7472g]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
